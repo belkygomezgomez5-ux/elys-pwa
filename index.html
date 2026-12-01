@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6b3527">
+  <meta name="description" content="ELY’S: descubre nuestros sabores, conoce nuestras promociones y realiza tu pedido.">
+  <title>ELY’S | Sabor que se antoja</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ELY’S">
+  <link rel="canonical" href="https://belkygomezgomez5-ux.github.io/elys-pwa/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ELY’S | Sabor que se antoja">
+  <meta property="og:description" content="Conoce ELY’S, descubre nuestros productos y disfruta algo delicioso.">
+  <meta property="og:image" content="images/hamburguesa.jpg">
+  <meta property="og:url" content="https://belkygomezgomez5-ux.github.io/elys-pwa/index.html">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="geo.position" content="16.5170575;-90.6518677">
+  <meta name="ICBM" content="16.5170575, -90.6518677">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "ELY’S",
+    "image": "images/hamburguesa.jpg",
+    "url": "https://belkygomezgomez5-ux.github.io/elys-pwa/index.html",
+    "description": "Cocina local con ingredientes frescos, menú digital y pedidos en línea.",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Calle San Pablo Guelatao entre Avenida 21 de Marzo y Tabasco",
+      "addressLocality": "Benemérito de las Américas",
+      "addressRegion": "Chiapas",
+      "postalCode": "29956",
+      "addressCountry": "MX"
+    },
+    "geo": { "@type": "GeoCoordinates", "latitude": 16.5170575, "longitude": -90.6518677 },
+    "hasMap": "https://maps.app.goo.gl/h2V2xrax6ott2YeYA?g_st=aw",
+    "servesCuisine": ["Hamburguesas", "Pasta", "Ensaladas", "Bebidas", "Postres"],
+    "priceRange": "$$"
+  }
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Pantalla de Splash: se muestra en cada arranque y se oculta sola -->
+  <div class="splash" id="splashScreen" role="status" aria-label="Cargando ELY’S">
+    <div class="splash-inner">
+      <span class="splash-mark" aria-hidden="true">E</span>
+      <span class="splash-name">ELY’S</span>
+      <span class="splash-bar" aria-hidden="true"><span class="splash-bar-fill"></span></span>
+      <span class="splash-hint">Preparando tu menú…</span>
+    </div>
+  </div>
+  <script>
+    // Control independiente de la pantalla de Splash (funciona aunque falle app.js).
+    (function () {
+      var splash = document.getElementById("splashScreen");
+      if (!splash) return;
+      var start = Date.now();
+      var hidden = false;
+      function hideSplash() {
+        if (hidden) return;
+        hidden = true;
+        var wait = Math.max(0, 1200 - (Date.now() - start));
+        window.setTimeout(function () {
+          splash.classList.add("splash-hidden");
+          window.setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 700);
+        }, wait);
+      }
+      if (document.readyState === "complete") hideSplash();
+      else window.addEventListener("load", hideSplash);
+      window.setTimeout(hideSplash, 5000); // Red de seguridad.
+    })();
+  </script>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="ELY’S, inicio">
+      <span class="brand-mark">E</span>
+      <span>ELY’S</span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav id="mainNav">
+      <a class="nav-link" id="menuNavLink" href="catalogo.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span>Catálogo</span>
+      </a>
+      <a class="nav-link" href="#ubicacion">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Ubicación</span>
+      </a>
+      <a class="nav-link" href="nosotros.html">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-7h6v7"/></svg><span>Nosotros</span>
+      </a>
+      <button class="cart-nav-button" id="cartOpen" type="button" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6M10 21h.01M18 21h.01"/></svg>Mi pedido <span class="cart-count" id="cartNavCount">0</span></button>
+      <button class="orders-nav-button" id="ordersOpen" type="button" aria-haspopup="dialog" aria-controls="ordersOverlay" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l3 3v15H4V3h3ZM8 10h8M8 14h8M8 18h5"/></svg>Mis pedidos <span class="cart-count" id="ordersNavCount">0</span><span class="orders-alert-count" id="ordersAlertCount" hidden aria-label="Actualizaciones sin leer">0</span></button>
+      <button class="account-nav-button" id="accountOpen" type="button"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.2 3-6.3 7.5-6.3s7 2.1 7.5 6.3"/></svg>Iniciar sesión</button>
+    </nav>
+  </header>
+
+  <div class="pwa-status" id="pwaStatus" role="status" aria-live="polite">
+    <span class="status-led"></span><span id="pwaStatusText">Comprobando conexión y caché…</span>
+  </div>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">EL SABOR QUE SE TE ANTOJA · HECHO PARA DISFRUTAR</p>
+        <h1>En ELY’S,<br><em>cada antojo cuenta.</em></h1>
+        <p class="hero-text">Hamburguesas, hot dogs y mucho más. Descubre tus favoritos y convierte cualquier momento en algo delicioso.</p>
+        <a class="button button-light" href="catalogo.html">Conoce nuestro catálogo <span aria-hidden="true">→</span></a>
+        <p class="hero-note"><span class="status-dot"></span> Tu próximo antojo está aquí</p>
+      </div>
+      <div class="hero-carousel" aria-label="Galería de platillos destacados">
+        <div class="carousel-track" id="carouselTrack">
+          <article class="carousel-slide active">
+            <img src="images/hamburguesa.jpg" alt="Hamburguesa de la casa con papas fritas">
+            <span class="carousel-caption">Hamburguesa de la casa</span>
+          </article>
+          <article class="carousel-slide">
+            <img src="images/pasta.jpg" alt="Pasta cremosa preparada al momento">
+            <span class="carousel-caption">Pasta cremosa</span>
+          </article>
+          <article class="carousel-slide">
+            <img src="images/ensalada.jpg" alt="Ensalada fresca de temporada">
+            <span class="carousel-caption">Ensalada fresca</span>
+          </article>
+          <article class="carousel-slide">
+            <img src="images/pastel-chocolate.jpg" alt="Rebanada de pastel de chocolate">
+            <span class="carousel-caption">Postres para disfrutar</span>
+          </article>
+        </div>
+        <button class="carousel-arrow prev" id="carouselPrev" aria-label="Imagen anterior">‹</button>
+        <button class="carousel-arrow next" id="carouselNext" aria-label="Imagen siguiente">›</button>
+        <div class="carousel-dots" id="carouselDots" aria-label="Elegir imagen">
+          <button class="carousel-dot active" data-slide="0" aria-label="Mostrar imagen 1"></button>
+          <button class="carousel-dot" data-slide="1" aria-label="Mostrar imagen 2"></button>
+          <button class="carousel-dot" data-slide="2" aria-label="Mostrar imagen 3"></button>
+          <button class="carousel-dot" data-slide="3" aria-label="Mostrar imagen 4"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cinta promocional animada: publicidad de Hamburguesas Ely's -->
+    <div class="promo-ticker" aria-label="Promociones de Hamburguesas Ely's">
+      <div class="promo-ticker-track">
+        <span>🔥 HAMBURGUESAS ELY'S · COMBO DEL DÍA A $149</span>
+        <span>🌭 2x1 EN HOT DOGS LOS MIÉRCOLES</span>
+        <span>🍟 PAPAS GRATIS EN PEDIDOS DESDE $250</span>
+        <span>📍 CALLE SAN PABLO GUELATAO · ABIERTO HOY</span>
+        <span aria-hidden="true">🔥 HAMBURGUESAS ELY'S · COMBO DEL DÍA A $149</span>
+        <span aria-hidden="true">🌭 2x1 EN HOT DOGS LOS MIÉRCOLES</span>
+        <span aria-hidden="true">🍟 PAPAS GRATIS EN PEDIDOS DESDE $250</span>
+        <span aria-hidden="true">📍 CALLE SAN PABLO GUELATAO · ABIERTO HOY</span>
+      </div>
+    </div>
+
+    <!-- Publicidad dinámica: promociones del restaurante Hamburguesas Ely's -->
+    <section class="section promos-section" id="promociones">
+      <div class="section-heading">
+        <div><p class="eyebrow">PROMOCIONES QUE SE ANTOJAN · ELY’S</p><h2>Antojos que tienen premio</h2></div>
+        <p>Descubre promociones especiales y encuentra una nueva razón para consentirte en ELY’S.</p>
+      </div>
+
+      <div class="countdown-bar" role="status" aria-live="polite">
+        <span class="countdown-label">⏰ La oferta del día termina en</span>
+        <span class="countdown-digits" id="countdownDigits">00:00:00</span>
+        <span class="countdown-note">se renueva automáticamente cada día</span>
+      </div>
+
+      <div class="promo-grid">
+        <article class="promo-card reveal">
+          <span class="promo-badge">-32%</span>
+          <img class="promo-photo" src="images/hamburguesa.jpg" alt="Combo de hamburguesa con papas"><span class="promo-emoji" aria-hidden="true">🍔</span>
+          <h3>Combo Ely's</h3>
+          <p>Hamburguesa de la casa con papas fritas y bebida natural al elegir.</p>
+          <p class="promo-prices"><s>$189</s><strong>$129</strong></p>
+          <button class="promo-cta" type="button" data-scroll="#menu">Pedir ahora →</button>
+        </article>
+
+        <article class="promo-card reveal">
+          <span class="promo-badge">-21%</span>
+          <span class="promo-emoji" aria-hidden="true">🌭</span>
+          <h3>Hot dog doble</h3>
+          <p>Doble salchicha, queso derretido y limonada natural de la casa.</p>
+          <p class="promo-prices"><s>$95</s><strong>$75</strong></p>
+          <button class="promo-cta" type="button" data-scroll="#menu">Pedir ahora →</button>
+        </article>
+
+        <article class="promo-card reveal">
+          <span class="promo-badge promo-badge-alt">2x1</span>
+          <img class="promo-photo" src="images/hamburguesa.jpg" alt="Hamburguesas para compartir en la promoción 2x1"><span class="promo-emoji" aria-hidden="true">💥</span>
+          <h3>Miércoles 2x1</h3>
+          <p>Lleva dos hamburguesas clásicas y paga solo una. Solo los miércoles.</p>
+          <p class="promo-prices"><s>$250</s><strong>$125</strong></p>
+          <button class="promo-cta" type="button" data-scroll="#menu">Pedir ahora →</button>
+        </article>
+      </div>
+
+      <div class="coupon-box reveal">
+        <div class="coupon-info">
+          <span class="coupon-tag">CUPÓN</span>
+          <div>
+            <h3>20% de descuento en tu primer pedido</h3>
+            <p>Usa el código <strong id="couponCode">ELYS20</strong> al confirmar tu pedido.</p>
+          </div>
+        </div>
+        <button class="coupon-copy" id="couponCopyBtn" type="button">📋 Copiar código</button>
+      </div>
+    </section>
+
+    <section class="section catalog-invite" aria-labelledby="catalogInviteTitle">
+      <div class="catalog-invite-copy">
+        <p class="eyebrow">DESCUBRE ELY’S</p>
+        <h2 id="catalogInviteTitle">Tu próximo favorito<br><em>está a un clic.</em></h2>
+        <p>Explora nuestros productos, encuentra ese antojo que se te hizo agua la boca y prepara tu pedido.</p>
+        <a class="button button-dark" href="catalogo.html">Ver catálogo completo <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="catalog-invite-visual">
+        <img src="images/hamburguesa.jpg" alt="Hamburguesa de ELY’S preparada para disfrutar">
+        <div class="catalog-invite-sticker"><span>HECHO PARA</span><strong>ANTOJARSE</strong><span>Y DISFRUTAR</span></div>
+      </div>
+    </section>
+    <section class="section menu-section" id="menu" hidden aria-hidden="true">
+      <div class="section-heading">
+        <div><p class="eyebrow">NUESTROS FAVORITOS</p><h2>Algo delicioso te espera</h2></div>
+        <p>Descubre todo lo que tenemos preparado para ti.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrar platillos">
+        <button class="filter active" data-category="Todos">Todos</button>
+        <button class="filter" data-category="Platos fuertes">Platos fuertes</button>
+        <button class="filter" data-category="Ensaladas">Ensaladas</button>
+        <button class="filter" data-category="Bebidas">Bebidas</button>
+        <button class="filter" data-category="Postres">Postres</button>
+      </div>
+      <div class="menu-search">
+        <label class="sr-only" for="dishSearch">Buscar platillo</label>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <input id="dishSearch" type="search" placeholder="Buscar un platillo..." autocomplete="off">
+        <button id="clearDishSearch" type="button" aria-label="Limpiar búsqueda" hidden>×</button>
+      </div>
+      <p class="search-result-count" id="searchResultCount" aria-live="polite"></p>
+      <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+    </section>
+<section class="section order-section" id="pedido" hidden aria-hidden="true"></section>
+
+    <!-- Sección de geolocalización: API de geolocalización del navegador + API en el servidor -->
+    <section class="section location-section" id="ubicacion">
+      <div class="section-heading">
+        <div><p class="eyebrow">ENCUÉNTRANOS</p><h2>Tu ubicación y la nuestra</h2></div>
+        <p>Usamos la API de geolocalización del navegador para calcular qué tan cerca estás y trazar tu ruta.</p>
+      </div>
+      <div class="location-layout">
+        <div class="location-map">
+          <iframe class="location-map-frame" title="Mapa de Sabores Urbanos en Benemérito de las Américas"
+            src="https://www.openstreetmap.org/export/embed.html?bbox=-90.6570%2C16.5130%2C-90.6470%2C16.5210&amp;layer=mapnik&amp;marker=16.5170575%2C-90.6518677"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          <a class="map-open-link" href="https://maps.app.goo.gl/h2V2xrax6ott2YeYA?g_st=aw" target="_blank" rel="noopener">Abrir en Google Maps ↗</a>
+        </div>
+        <div class="location-card">
+          <h3>ELY’S</h3>
+          <p class="location-address">Calle San Pablo Guelatao entre Avenida 21 de Marzo y Tabasco, Benemérito de las Américas, Chiapas.</p>
+          <p class="location-source">Referencia tomada de Google Maps · 16.5170575, -90.6518677</p>
+          <div class="location-status" id="geoStatus" role="status" aria-live="polite">Pulsa “Mi ubicación” para calcular tu distancia al restaurante.</div>
+          <p class="location-distance" id="geoDistance" hidden></p>
+          <p class="location-server-check" id="geoServerCheck" hidden></p>
+          <div class="location-actions">
+            <button class="location-button primary" id="geoLocateBtn" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22"/></svg>
+              Mi ubicación
+            </button>
+            <button class="location-button" id="geoDirectionsBtn" type="button" disabled>Cómo llegar</button>
+            <button class="location-button" id="geoShareBtn" type="button">Compartir</button>
+          </div>
+          <label class="geofence-toggle" for="geofenceToggle">
+            <input type="checkbox" id="geofenceToggle">
+            <span>Avisarme cuando esté cerca del restaurante</span>
+          </label>
+          <p class="geofence-note" id="geofenceNote" hidden></p>
+        </div>
+      </div>
+
+      <!-- Elementos físicos del dispositivo, notificaciones y exposición de la app -->
+      <div class="device-strip" aria-label="Herramientas del dispositivo y estado de la aplicación">
+        <button class="device-chip" id="notifyEnableBtn" type="button">🔔 Activar notificaciones</button>
+        <button class="device-chip" id="installAppBtn" type="button" hidden>⬇ Instalar aplicación</button>
+        <button class="device-chip" id="shareAppBtn" type="button">↗ Compartir aplicación</button>
+        <button class="device-chip" id="photoBtn" type="button">📷 Tomar foto</button>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+        <span class="device-chip device-readout" id="batteryStatus" hidden>🔋</span>
+        <span class="device-chip data-badge" id="dataSourceBadge" data-state="local" title="Origen de los datos mostrados">Datos: local</span>
+      </div>
+      <figure class="photo-preview" id="photoPreview" hidden>
+        <img id="photoPreviewImg" alt="Foto capturada con la cámara del dispositivo">
+        <figcaption>Foto guardada en este dispositivo
+          <button type="button" id="photoClearBtn">Quitar foto</button>
+        </figcaption>
+      </figure>
+    </section>
+  </main>
+
+
+
+  <div class="account-overlay" id="accountOverlay" hidden>
+    <section class="account-modal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+      <button class="account-close" id="accountClose" type="button" aria-label="Cerrar ventana">×</button>
+      <p class="eyebrow">SABORES URBANOS</p>
+      <h2 id="accountTitle">Iniciar sesión</h2>
+      <p class="account-intro" id="accountIntro">Accede a tu cuenta para realizar y consultar tus pedidos.</p>
+      <div class="account-tabs" id="accountTabs">
+        <button type="button" class="account-tab active" data-account-tab="login">Iniciar sesión</button>
+        <button type="button" class="account-tab" data-account-tab="register">Crear cuenta</button>
+      </div>
+      <form id="loginForm" class="account-form" novalidate>
+        <label for="loginEmail">Correo electrónico</label>
+        <input id="loginEmail" name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ingresa un correo electrónico" required>
+        <label for="loginPassword">Contraseña</label>
+        <div class="password-field">
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required>
+          <button class="password-toggle" type="button" data-toggle-password="loginPassword" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false">
+            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.7A10.8 10.8 0 0 1 12 5.5c6.1 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.8M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.4 6.5 9.5 6.5c1.2 0 2.3-.3 3.3-.7"/></svg>
+          </button>
+        </div>
+        <button class="button button-dark" type="submit">Entrar a mi cuenta</button>
+      </form>
+      <form id="registerForm" class="account-form" novalidate hidden>
+        <label for="registerName">Nombre completo</label>
+        <input id="registerName" name="name" autocomplete="name" placeholder="Tu nombre completo" minlength="3" required>
+        <label for="registerEmail">Correo electrónico</label>
+        <input id="registerEmail" name="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="Ingresa tu correo electrónico" required>
+        <p class="field-hint">Se admiten únicamente correos de Gmail y Hotmail.</p>
+        <label for="registerPhone">Teléfono</label>
+        <div class="phone-field"><span>+52</span><input id="registerPhone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10 dígitos" required></div>
+        <label for="registerPassword">Contraseña</label>
+        <div class="password-field">
+          <input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres" minlength="8" required>
+          <button class="password-toggle" type="button" data-toggle-password="registerPassword" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false">
+            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.7A10.8 10.8 0 0 1 12 5.5c6.1 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.8M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.4 6.5 9.5 6.5c1.2 0 2.3-.3 3.3-.7"/></svg>
+          </button>
+        </div>
+        <label for="registerConfirm">Confirmar contraseña</label>
+        <div class="password-field">
+          <input id="registerConfirm" name="confirm" type="password" autocomplete="new-password" placeholder="Confirma tu contraseña" minlength="8" required>
+          <button class="password-toggle" type="button" data-toggle-password="registerConfirm" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false">
+            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12s3.4-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.4 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.7A10.8 10.8 0 0 1 12 5.5c6.1 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3.1 3.8M6.2 6.2C3.8 7.8 2.5 12 2.5 12s3.4 6.5 9.5 6.5c1.2 0 2.3-.3 3.3-.7"/></svg>
+          </button>
+        </div>
+        <button class="button button-dark" type="submit">Crear mi cuenta</button>
+      </form>
+      <div id="accountSession" class="account-session" hidden>
+        <div class="account-avatar" id="accountAvatar">SU</div>
+        <h3 id="accountWelcome"></h3>
+        <p id="accountEmail"></p>
+        <a class="button button-dark admin-shortcut" id="adminShortcut" href="admin.html" hidden>Ir al panel de administración</a>
+        <button class="button button-dark" id="logoutButton" type="button">Cerrar sesión</button>
+      </div>
+      <p class="account-feedback" id="accountFeedback" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <div class="orders-overlay cart-overlay" id="cartOverlay" hidden>
+    <section class="orders-modal cart-modal" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <button class="orders-close" id="cartClose" type="button" aria-label="Cerrar pedido">×</button>
+      <p class="eyebrow">TU SELECCIÓN</p>
+      <div class="orders-modal-heading">
+        <div><h2 id="cartModalTitle">Mi pedido</h2><p>Revisa tus productos y confirma cómo deseas recibirlos.</p></div>
+        <span class="orders-count" id="cartModalCount">0</span>
+      </div>
+      <div class="cart-modal-layout">
+        <div class="cart-modal-products">
+          <div id="cartItems"><p class="empty-state">Tu pedido está vacío. Explora el menú para agregar productos.</p></div>
+          <button type="button" class="cart-continue" id="continueShopping">＋ Agregar más productos</button>
+        </div>
+        <form class="customer-form cart-checkout-form" id="orderForm">
+          <h3>Datos del pedido</h3>
+          <label for="customerName">Nombre completo</label>
+          <input id="customerName" name="customerName" autocomplete="name" required readonly>
+          <label for="customerEmail">Correo electrónico</label>
+          <input id="customerEmail" name="customerEmail" type="email" autocomplete="email" readonly>
+          <label for="customerPhone">Teléfono</label>
+          <input id="customerPhone" name="customerPhone" type="tel" autocomplete="tel" required pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="10 dígitos">
+          <label for="orderType">¿Cómo deseas recibir tu pedido?</label>
+          <select id="orderType" name="orderType" required>
+            <option value="" selected disabled>Selecciona una modalidad</option>
+            <option value="Recoger en restaurante">Recoger en restaurante</option>
+          </select>
+          <label for="orderNotes">Indicaciones adicionales (opcional)</label>
+          <textarea id="orderNotes" name="orderNotes" rows="2" placeholder="Comentarios sobre tu pedido"></textarea>
+          <div class="checkout-total"><span>Total del pedido</span><strong id="cartTotal">$0</strong></div>
+          <button class="button button-dark" type="submit" id="confirmOrderButton">Confirmar pedido</button>
+          <button class="orders-history-link" type="button" id="openOrderHistory">Consultar mis pedidos anteriores</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <div class="orders-overlay" id="ordersOverlay" hidden>
+    <section class="orders-modal" role="dialog" aria-modal="true" aria-labelledby="ordersModalTitle">
+      <button class="orders-close" id="ordersClose" type="button" aria-label="Cerrar pedidos">×</button>
+      <p class="eyebrow">TU ACTIVIDAD</p>
+      <div class="orders-modal-heading">
+        <div>
+          <h2 id="ordersModalTitle">Mis pedidos</h2>
+          <p>Consulta tus pedidos guardados y revisa su estado.</p>
+        </div>
+        <span class="orders-count" id="ordersCount">0</span>
+      </div>
+      <div class="orders-return-row" id="ordersReturnRow" hidden>
+        <button type="button" class="orders-return-button" id="ordersBackToCart">← Volver a mi pedido actual</button>
+      </div>
+      <section class="order-notifications" id="orderNotifications" hidden aria-label="Actualizaciones de pedidos">
+        <div class="order-notifications-heading"><span class="notification-bell" aria-hidden="true">♢</span><div><strong>Actualizaciones recientes</strong><p>Te avisaremos cuando cambie el estado de tus pedidos.</p></div></div>
+        <div id="orderNotificationsList"></div>
+      </section>
+      <div id="ordersList"><p class="small-note">Aún no hay pedidos guardados.</p></div>
+    </section>
+  </div>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <a class="brand footer-brand" href="#"><span class="brand-mark">E</span><span>ELY’S</span></a>
+        <p>ELY’S · Sabor que se disfruta.</p>
+      </div>
+      <div class="footer-bottom">
+        <small>© <span id="year"></span> ELY’S</small>
+        <a href="nosotros.html">Conoce nuestro restaurante</a>
+      </div>
+    </div>
+  </footer>
+  <div class="connection-banner" id="connectionBanner" hidden>Estás sin conexión. Puedes seguir usando el menú y tu pedido guardado.</div>
+  <p class="notice" id="notice" role="status" aria-live="polite"></p>
+  <script src="app.js" defer></script>
+</body>
+</html>

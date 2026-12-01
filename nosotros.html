@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173f35">
+  <meta name="description" content="Conoce la historia, filosofía y propuesta gastronómica de ELY’S.">
+  <title>Nosotros | ELY’S</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="about-page">
+  <!-- Pantalla de Splash -->
+  <div class="splash" id="splashScreen" role="status" aria-label="Cargando ELY’S">
+    <div class="splash-inner">
+      <span class="splash-mark" aria-hidden="true">SU</span>
+      <span class="splash-name">ELY’S</span>
+      <span class="splash-bar" aria-hidden="true"><span class="splash-bar-fill"></span></span>
+      <span class="splash-hint">Preparando tu experiencia…</span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById("splashScreen");
+      if (!splash) return;
+      var start = Date.now();
+      var hidden = false;
+      function hideSplash() {
+        if (hidden) return;
+        hidden = true;
+        var wait = Math.max(0, 1000 - (Date.now() - start));
+        window.setTimeout(function () {
+          splash.classList.add("splash-hidden");
+          window.setTimeout(function () { if (splash.parentNode) splash.parentNode.removeChild(splash); }, 700);
+        }, wait);
+      }
+      if (document.readyState === "complete") hideSplash();
+      else window.addEventListener("load", hideSplash);
+      window.setTimeout(hideSplash, 5000);
+    })();
+  </script>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="ELY’S, inicio">
+      <span class="brand-mark">E</span><span>ELY’S</span>
+    </a>
+    <button class="menu-toggle" id="aboutMenuToggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav id="aboutNav" aria-label="Navegación principal">
+      <a class="nav-link" href="index.html#menu">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span>Menú</span>
+      </a>
+      <a class="nav-link is-active" href="nosotros.html" aria-current="page">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9 21v-7h6v7"/></svg><span>Nosotros</span>
+      </a>
+      <a class="about-account-link" id="aboutCartLink" href="index.html?openCart=1" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 11.2a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6M10 21h.01M18 21h.01"/></svg><span>Mi pedido</span> <span class="about-nav-count" id="aboutCartCount">0</span></a>
+      <a class="about-account-link" id="aboutOrdersLink" href="index.html?openOrders=1" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l3 3v15H4V3h3ZM8 10h8M8 14h8M8 18h5"/></svg><span>Mis pedidos</span> <span class="about-nav-count" id="aboutOrdersCount">0</span></a>
+      <a class="about-nav-cta" id="aboutAccountLink" href="index.html?openAccount=1"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.5-4.2 3-6.3 7.5-6.3s7 2.1 7.5 6.3"/></svg><span>Iniciar sesión</span></a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="about-story">
+      <div class="about-story-mark" aria-hidden="true">SU</div>
+      <div class="about-story-heading">
+        <p class="eyebrow">NUESTRA FILOSOFÍA</p>
+        <h2>Comida rica, preparada con intención.</h2>
+      </div>
+      <p>Nos inspira la idea de que comer bien también significa disfrutar, convivir y compartir. Por eso cuidamos la selección de ingredientes, la preparación de cada platillo y los detalles de atención.</p>
+    </section>
+
+    <section class="about-values">
+      <div class="about-values-heading">
+        <p class="eyebrow">LO QUE NOS DISTINGUE</p>
+        <h2>Lo sencillo también puede ser extraordinario.</h2>
+        <p>Una experiencia cercana, con sabor y atención en cada detalle.</p>
+      </div>
+      <div class="about-value-grid">
+        <article class="about-value-card">
+          <span class="about-value-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18 18 4M7 4h11v11M4 9v11h11"/></svg></span>
+          <h3>Ingredientes frescos</h3>
+          <p>Elegimos ingredientes y combinaciones que resaltan el sabor de cada platillo.</p>
+        </article>
+        <article class="about-value-card">
+          <span class="about-value-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M7 8h10M8 16h8M12 3v3M5 21h14"/></svg></span>
+          <h3>Preparación al momento</h3>
+          <p>Cuidamos cada preparación para que disfrutes tus alimentos en su mejor momento.</p>
+        </article>
+        <article class="about-value-card">
+          <span class="about-value-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c.3-3.5 2.2-5.3 6-5.3s5.7 1.8 6 5.3M16 5a3 3 0 0 1 0 6M17 15c2 .5 3.2 2 3.5 5"/></svg></span>
+          <h3>Cercanía y calidez</h3>
+          <p>Buscamos que cada visita y cada pedido sean sencillos, agradables y bien atendidos.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer about-footer">
+    <div class="about-footer-inner">
+      <a class="brand footer-brand" href="index.html"><span class="brand-mark">E</span><span>ELY’S</span></a>
+      <p class="about-footer-tagline">Una buena comida siempre reúne.</p>
+      <small>© <span id="aboutYear"></span> ELY’S. Todos los derechos reservados.</small>
+      <a class="about-footer-menu" href="index.html#menu">Volver al menú <span aria-hidden="true">→</span></a>
+    </div>
+  </footer>
+
+  <script>
+    const toggle = document.getElementById("aboutMenuToggle");
+    const nav = document.getElementById("aboutNav");
+    toggle.addEventListener("click", () => {
+      const opened = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(opened));
+      toggle.setAttribute("aria-label", opened ? "Cerrar menú" : "Abrir menú");
+    });
+    document.getElementById("aboutYear").textContent = new Date().getFullYear();
+
+    // Mantiene la misma sesión y accesos de navegación que la página principal.
+    try {
+      const session = JSON.parse(localStorage.getItem("su-session") || "null");
+      const users = JSON.parse(localStorage.getItem("su-users") || "[]");
+      const allOrders = JSON.parse(localStorage.getItem("su-orders") || "[]");
+      const cart = JSON.parse(localStorage.getItem("su-cart") || "[]");
+      if (session && session.role === "customer") {
+        const email = String(session.email || "").trim().toLowerCase();
+        const customerOrders = allOrders.filter(order => String(order.userEmail || "").trim().toLowerCase() === email);
+        document.getElementById("aboutCartLink").hidden = false;
+        document.getElementById("aboutOrdersLink").hidden = false;
+        document.getElementById("aboutCartCount").textContent = cart.reduce((sum,item) => sum + (Number(item.qty) || 0), 0);
+        document.getElementById("aboutOrdersCount").textContent = customerOrders.length;
+        const user = users.find(item => String(item.email || "").trim().toLowerCase() === email);
+        document.getElementById("aboutAccountLink").textContent = "Hola, " + ((user?.name || "Cliente").split(" ")[0]);
+        document.getElementById("aboutAccountLink").href = "index.html";
+      } else if (session && session.role === "admin") {
+        document.getElementById("aboutAccountLink").textContent = "Administrador";
+        document.getElementById("aboutAccountLink").href = "admin.html";
+      }
+    } catch (error) {
+      console.warn("No se pudo recuperar la sesión de navegación.", error);
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("service-worker.js", {updateViaCache:"none"}).catch(() => {}));
+    }
+  </script>
+</body>
+</html>
