@@ -1592,6 +1592,32 @@ footer.site-footer{display:block;padding:0;background:#102e27;color:#dce6df}
 .server-view-link{margin:18px 0 0;font-size:.78rem;color:var(--muted)}
 .server-view-link a{color:var(--green);font-weight:bold;text-decoration:underline;text-underline-offset:3px}
 
+/* --- Sensores y hardware del dispositivo --- */
+.sensor-panel{margin-top:22px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.sensor-heading{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.sensor-heading h3{margin:2px 0 6px;font-family:Georgia,'Times New Roman',serif;font-size:1.35rem;color:var(--green-dark)}
+.sensor-heading p{margin:0;font-size:.84rem;color:var(--muted);max-width:52ch}
+.sensor-heading .button{flex-shrink:0}
+.sensor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:18px}
+.sensor-card{position:relative;display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#f8faf7;overflow:hidden}
+.sensor-card strong{font-size:.82rem;color:var(--green-dark)}
+.sensor-card .sensor-icon{font-size:1.05rem;line-height:1}
+.sensor-value{font-family:'Consolas','Courier New',monospace;font-size:.8rem;color:#345246;word-break:break-word}
+.sensor-card small{font-size:.7rem;color:#8a968f;line-height:1.35}
+.sensor-card.is-shaking{animation:sensor-shake .55s ease}
+@keyframes sensor-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+.sensor-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.tilt-stage{position:relative;height:128px;margin-top:16px;border:1px solid var(--line);border-radius:8px;background:radial-gradient(circle at 50% 50%,#eef7ef 0,#f8faf7 55%,#eef2ec 100%);overflow:hidden}
+.tilt-stage::before,.tilt-stage::after{content:"";position:absolute;background:#d7e3d9}
+.tilt-stage::before{left:50%;top:10px;bottom:10px;width:1px}
+.tilt-stage::after{top:50%;left:10px;right:10px;height:1px}
+.tilt-dot{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4f9d72,#173f35);box-shadow:0 6px 14px #173f3540;transition:transform .12s linear}
+.tilt-label{position:absolute;left:12px;bottom:9px;font-size:.68rem;color:#7d8a83;letter-spacing:.3px}
+.sensor-panel .button[disabled]{opacity:.6;cursor:wait}
+@media(max-width:600px){.sensor-panel{padding:16px}.sensor-grid{grid-template-columns:1fr 1fr}.sensor-heading .button{width:100%}}
+@media(max-width:400px){.sensor-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.sensor-card.is-shaking{animation:none}.tilt-dot{transition:none}}
+
 @media(max-width:850px){.location-layout{grid-template-columns:1fr}.location-map{min-height:280px}}
 @media(max-width:600px){.location-section{padding:48px 6%}.location-actions{flex-direction:column}.location-button{width:100%;justify-content:center}.device-chip{font-size:.74rem;padding:8px 12px}}
 @media(prefers-reduced-motion:reduce){.splash,.splash-mark,.splash-bar-fill{transition:none!important;animation:none!important}}

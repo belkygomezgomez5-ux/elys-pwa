@@ -296,6 +296,66 @@
           <button type="button" id="photoClearBtn">Quitar foto</button>
         </figcaption>
       </figure>
+
+      <!-- Sensores y hardware del dispositivo -->
+      <section class="sensor-panel" id="sensorPanel" aria-labelledby="sensorTitle">
+        <div class="sensor-heading">
+          <div>
+            <p class="eyebrow">SENSORES Y HARDWARE</p>
+            <h3 id="sensorTitle">Tu dispositivo en acción</h3>
+            <p>Activa los sensores para consultar datos reales del teléfono o de la computadora.</p>
+          </div>
+          <button class="button button-dark" id="sensorEnableBtn" type="button">Activar sensores</button>
+        </div>
+        <div class="sensor-grid">
+          <div class="sensor-card" data-sensor="motion">
+            <span class="sensor-icon" aria-hidden="true">📱</span>
+            <strong>Acelerómetro</strong>
+            <span class="sensor-value" id="motionValue">Sin activar</span>
+            <small>Detecta movimiento y sacudidas del dispositivo.</small>
+          </div>
+          <div class="sensor-card" data-sensor="orientation">
+            <span class="sensor-icon" aria-hidden="true">🧭</span>
+            <strong>Giroscopio y brújula</strong>
+            <span class="sensor-value" id="orientationValue">Sin activar</span>
+            <small>Muestra la inclinación y la orientación.</small>
+          </div>
+          <div class="sensor-card" data-sensor="light">
+            <span class="sensor-icon" aria-hidden="true">💡</span>
+            <strong>Luz ambiental</strong>
+            <span class="sensor-value" id="lightValue">No disponible</span>
+            <small>Nivel de iluminación del entorno.</small>
+          </div>
+          <div class="sensor-card" data-sensor="network">
+            <span class="sensor-icon" aria-hidden="true">📶</span>
+            <strong>Red</strong>
+            <span class="sensor-value" id="networkValue">Consultando…</span>
+            <small>Conexión y velocidad estimada.</small>
+          </div>
+          <div class="sensor-card" data-sensor="screen">
+            <span class="sensor-icon" aria-hidden="true">🖥️</span>
+            <strong>Pantalla</strong>
+            <span class="sensor-value" id="screenValue">Consultando…</span>
+            <small>Resolución, orientación y densidad.</small>
+          </div>
+          <div class="sensor-card" data-sensor="hardware">
+            <span class="sensor-icon" aria-hidden="true">⚙️</span>
+            <strong>Hardware</strong>
+            <span class="sensor-value" id="hardwareValue">Consultando…</span>
+            <small>Núcleos, memoria y puntos táctiles.</small>
+          </div>
+        </div>
+        <div class="sensor-actions">
+          <button class="device-chip" id="wakeLockBtn" type="button">🔆 Mantener pantalla encendida</button>
+          <button class="device-chip" id="shakeDemoBtn" type="button">📳 Probar vibración</button>
+          <button class="device-chip" id="fullscreenBtn" type="button">⛶ Pantalla completa</button>
+          <span class="device-chip device-readout" id="wakeLockStatus" hidden>Pantalla activa</span>
+        </div>
+        <div class="tilt-stage" id="tiltStage" hidden aria-hidden="true">
+          <div class="tilt-dot" id="tiltDot"></div>
+          <span class="tilt-label">Mueve o inclina el dispositivo</span>
+        </div>
+      </section>
     </section>
   </main>
 

@@ -1620,6 +1620,245 @@ function setupDeviceTools() {
       battery.addEventListener("chargingchange", render);
     }).catch(() => {});
   }
+
+  setupDeviceSensors();
+}
+
+/* ------------------------------------------------------------
+   4.1) SENSORES Y HARDWARE DEL DISPOSITIVO
+   Acelerómetro, giroscopio/brújula, luz ambiental, red, pantalla,
+   hardware, Wake Lock, vibración y pantalla completa.
+   ------------------------------------------------------------ */
+let sensorsStarted = false;
+let wakeLockSentinel = null;
+let wakeLockWanted = false;
+
+function sensorNode(id) { return document.getElementById(id); }
+
+function setSensorValue(id, text) {
+  const node = sensorNode(id);
+  if (node) node.textContent = text;
+}
+
+async function requestSensorPermission(EventType) {
+  if (EventType && typeof EventType.requestPermission === "function") {
+    try { return (await EventType.requestPermission()) === "granted"; }
+    catch { return false; }
+  }
+  return true;
+}
+
+function startMotionSensor() {
+  const node = sensorNode("motionValue");
+  if (!node) return;
+  let lastShake = 0;
+  let received = false;
+  window.addEventListener("devicemotion", event => {
+    const acceleration = event.accelerationIncludingGravity || event.acceleration;
+    if (!acceleration || acceleration.x == null) return;
+    received = true;
+    const x = acceleration.x || 0;
+    const y = acceleration.y || 0;
+    const z = acceleration.z || 0;
+    const magnitude = Math.sqrt(x * x + y * y + z * z);
+    node.textContent = `${magnitude.toFixed(1)} m/s²`;
+    const now = Date.now();
+    if (magnitude > 24 && now - lastShake > 900) {
+      lastShake = now;
+      vibrate([60, 40, 60]);
+      const card = node.closest(".sensor-card");
+      if (card) {
+        card.classList.add("is-shaking");
+        window.setTimeout(() => card.classList.remove("is-shaking"), 700);
+      }
+    }
+  });
+  window.setTimeout(() => {
+    if (!received) node.textContent = "Sin datos en este equipo";
+  }, 1800);
+}
+
+function startOrientationSensor() {
+  const node = sensorNode("orientationValue");
+  const dot = sensorNode("tiltDot");
+  const stage = sensorNode("tiltStage");
+  if (!node) return;
+  let received = false;
+  window.addEventListener("deviceorientation", event => {
+    if (event.alpha == null && event.beta == null && event.gamma == null) return;
+    received = true;
+    const parts = [];
+    if (event.alpha != null) parts.push(`brújula ${Math.round(event.alpha)}°`);
+    if (event.beta != null && event.gamma != null) {
+      parts.push(`inclinación ${Math.round(event.beta)}° / ${Math.round(event.gamma)}°`);
+    }
+    node.textContent = parts.join(" · ") || "Sin datos";
+    if (dot && stage) {
+      stage.hidden = false;
+      const max = 45;
+      const gamma = Math.max(-max, Math.min(max, event.gamma || 0)) / max;
+      const beta = Math.max(-max, Math.min(max, (event.beta || 0) - 45)) / max;
+      dot.style.transform = `translate(${(gamma * 42).toFixed(1)}px, ${(beta * 34).toFixed(1)}px)`;
+    }
+  });
+  window.setTimeout(() => {
+    if (!received) node.textContent = "Sin datos en este equipo";
+  }, 1800);
+}
+
+async function startLightSensor() {
+  const node = sensorNode("lightValue");
+  if (!node) return;
+  if (!("AmbientLightSensor" in window)) {
+    node.textContent = "No disponible";
+    return;
+  }
+  try {
+    if (navigator.permissions?.query) {
+      try {
+        const status = await navigator.permissions.query({name: "ambient-light-sensor"});
+        if (status.state === "denied") { node.textContent = "Permiso denegado"; return; }
+      } catch {}
+    }
+    const sensor = new window.AmbientLightSensor({frequency: 2});
+    sensor.addEventListener("reading", () => {
+      node.textContent = `${Math.round(sensor.illuminance)} lux`;
+    });
+    sensor.addEventListener("error", () => { node.textContent = "No disponible"; });
+    sensor.start();
+  } catch {
+    node.textContent = "No disponible";
+  }
+}
+
+function updateNetworkSensor() {
+  const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  const online = navigator.onLine;
+  const parts = [online ? "En línea" : "Sin conexión"];
+  if (connection) {
+    if (connection.effectiveType) parts.push(connection.effectiveType.toUpperCase());
+    if (connection.downlink) parts.push(`${connection.downlink} Mb/s`);
+    if (connection.rtt) parts.push(`${connection.rtt} ms`);
+    if (connection.saveData) parts.push("ahorro de datos");
+  }
+  setSensorValue("networkValue", parts.join(" · "));
+}
+
+function updateScreenSensor() {
+  const orientation = screen.orientation?.type || (window.matchMedia("(orientation: portrait)").matches ? "portrait" : "landscape");
+  const label = orientation.replace("-primary", "").replace("-secondary", "");
+  const density = window.devicePixelRatio ? `${window.devicePixelRatio.toFixed(2)}x` : "";
+  setSensorValue("screenValue", `${screen.width}×${screen.height} · ${label}${density ? ` · ${density}` : ""}`);
+}
+
+function updateHardwareSensor() {
+  const parts = [];
+  if (navigator.hardwareConcurrency) parts.push(`${navigator.hardwareConcurrency} núcleos`);
+  if (navigator.deviceMemory) parts.push(`${navigator.deviceMemory} GB RAM`);
+  if (navigator.maxTouchPoints) parts.push(`${navigator.maxTouchPoints} puntos táctiles`);
+  const platform = navigator.userAgentData?.platform || navigator.platform;
+  if (platform) parts.push(platform);
+  setSensorValue("hardwareValue", parts.join(" · ") || "No disponible");
+}
+
+async function enableDeviceSensors() {
+  const button = sensorNode("sensorEnableBtn");
+  if (sensorsStarted) return;
+  sensorsStarted = true;
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Activando…";
+  }
+  const motionGranted = await requestSensorPermission(window.DeviceMotionEvent);
+  const orientationGranted = await requestSensorPermission(window.DeviceOrientationEvent);
+  if (motionGranted) startMotionSensor();
+  else setSensorValue("motionValue", "Permiso denegado");
+  if (orientationGranted) startOrientationSensor();
+  else setSensorValue("orientationValue", "Permiso denegado");
+  startLightSensor();
+  updateNetworkSensor();
+  updateScreenSensor();
+  updateHardwareSensor();
+  if (button) {
+    button.disabled = false;
+    button.textContent = "Sensores activados";
+    button.classList.add("is-active");
+  }
+  vibrate(20);
+  showNotice("Sensores del dispositivo activados.", "success");
+}
+
+async function toggleWakeLock() {
+  const button = sensorNode("wakeLockBtn");
+  const status = sensorNode("wakeLockStatus");
+  if (!("wakeLock" in navigator)) {
+    if (status) { status.hidden = false; status.textContent = "No disponible"; }
+    showNotice("Este navegador no permite mantener la pantalla encendida.", "info");
+    return;
+  }
+  try {
+    if (wakeLockSentinel) {
+      wakeLockWanted = false;
+      await wakeLockSentinel.release();
+      wakeLockSentinel = null;
+      button?.classList.remove("is-active");
+      if (button) button.textContent = "🔆 Mantener pantalla encendida";
+      if (status) status.hidden = true;
+      return;
+    }
+    wakeLockSentinel = await navigator.wakeLock.request("screen");
+    wakeLockWanted = true;
+    button?.classList.add("is-active");
+    if (button) button.textContent = "🔆 Pantalla encendida";
+    if (status) { status.hidden = false; status.textContent = "Pantalla activa"; }
+    wakeLockSentinel.addEventListener("release", () => {
+      wakeLockSentinel = null;
+      button?.classList.remove("is-active");
+      if (button) button.textContent = "🔆 Mantener pantalla encendida";
+      if (status) status.hidden = true;
+    });
+    showNotice("La pantalla permanecerá encendida mientras la app esté visible.", "success");
+  } catch {
+    if (status) { status.hidden = false; status.textContent = "No se pudo activar"; }
+    showNotice("No fue posible mantener la pantalla encendida.", "error");
+  }
+}
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    showNotice("Este navegador no permitió el modo de pantalla completa.", "error");
+  }
+}
+
+function setupDeviceSensors() {
+  sensorNode("sensorEnableBtn")?.addEventListener("click", enableDeviceSensors);
+  sensorNode("wakeLockBtn")?.addEventListener("click", toggleWakeLock);
+  sensorNode("shakeDemoBtn")?.addEventListener("click", () => {
+    vibrate([80, 50, 80]);
+    showNotice("Vibración enviada al dispositivo.", "success");
+  });
+  sensorNode("fullscreenBtn")?.addEventListener("click", toggleFullscreen);
+  document.addEventListener("fullscreenchange", () => {
+    const button = sensorNode("fullscreenBtn");
+    if (button) button.textContent = document.fullscreenElement ? "⛶ Salir de pantalla completa" : "⛶ Pantalla completa";
+  });
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState === "visible" && wakeLockWanted && !wakeLockSentinel && "wakeLock" in navigator) {
+      try { wakeLockSentinel = await navigator.wakeLock.request("screen"); } catch {}
+    }
+  });
+  updateNetworkSensor();
+  updateScreenSensor();
+  updateHardwareSensor();
+  window.addEventListener("online", updateNetworkSensor);
+  window.addEventListener("offline", updateNetworkSensor);
+  (navigator.connection || navigator.mozConnection || navigator.webkitConnection)?.addEventListener?.("change", updateNetworkSensor);
+  window.addEventListener("orientationchange", updateScreenSensor);
+  screen.orientation?.addEventListener?.("change", updateScreenSensor);
+  window.addEventListener("resize", updateScreenSensor);
 }
 
 /* ------------------------------------------------------------
